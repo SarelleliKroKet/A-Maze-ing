@@ -1,18 +1,21 @@
 .PHONY: install run debug clean lint lint-strict test build
 
-PYTHON   := python3
-PIP      := pip
+VENV_DIR := .venv
+PYTHON   := $(VENV_DIR)/bin/python3
+PIP      := $(VENV_DIR)/bin/pip
 CONFIG   := config.txt
 MAIN     := a_maze_ing.py
 
 install:
+	python3 -m venv $(VENV_DIR)
+	$(PIP) install --upgrade pip
 	$(PIP) install -e ".[dev]"
 
 run:
-	$(PYTHON) $(MAIN) $(CONFIG)
+	@if [ ! -d "$(VENV_DIR)" ]; then python3 $(MAIN) $(CONFIG); else $(PYTHON) $(MAIN) $(CONFIG); fi
 
 debug:
-	$(PYTHON) -m pdb $(MAIN) $(CONFIG)
+	@if [ ! -d "$(VENV_DIR)" ]; then python3 -m pdb $(MAIN) $(CONFIG); else $(PYTHON) -m pdb $(MAIN) $(CONFIG); fi
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
@@ -23,12 +26,12 @@ clean:
 	find . -type f -name "*.pyc" -delete 2>/dev/null || true
 
 lint:
-	flake8 .
-	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(PYTHON) -m flake8 mazegen/ a_maze_ing.py
+	$(PYTHON) -m mypy mazegen/ a_maze_ing.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	$(PYTHON) -m flake8 mazegen/ a_maze_ing.py
+	$(PYTHON) -m mypy mazegen/ a_maze_ing.py --strict
 
 test:
 	$(PYTHON) -m pytest tests/ -v
