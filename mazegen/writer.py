@@ -1,7 +1,4 @@
-"""
-File export logic.
-To be implemented by @usolak.
-"""
+"""File export logic."""
 
 from __future__ import annotations
 from mazegen.grid import MazeGrid
