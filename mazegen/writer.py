@@ -11,7 +11,28 @@ def write_maze(
     exit_: tuple[int, int],
     filepath: str,
 ) -> str:
+    """Write the maze to a file in the subject-specified format.
 
+    Format:
+        - Hex-encoded wall rows (one row per line).
+        - Empty line.
+        - Entry coordinates.
+        - Exit coordinates.
+        - Shortest path as NESW letters.
+
+    Args:
+        grid: The generated maze grid.
+        entry: ``(x, y)`` entry coordinates.
+        exit_: ``(x, y)`` exit coordinates.
+        filepath: Output file path.
+
+    Returns:
+        The shortest path string (for display purposes).
+
+    Raises:
+        ValueError: If no path exists.
+        OSError: If the file cannot be written.
+    """
     path: list[str] = solve_bfs(grid, entry, exit_)
     path_str: str = "".join(path)
 

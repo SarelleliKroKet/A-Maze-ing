@@ -19,7 +19,20 @@ def solve_bfs(
     entry: tuple[int, int],
     exit_: tuple[int, int],
 ) -> list[str]:
+    """Find the shortest path from *entry* to *exit_* using BFS.
 
+    Args:
+        grid: The maze grid to solve.
+        entry: ``(x, y)`` start coordinates.
+        exit_: ``(x, y)`` goal coordinates.
+
+    Returns:
+        A list of direction letters (``'N'``, ``'E'``, ``'S'``,
+        ``'W'``) representing the shortest path.
+
+    Raises:
+        ValueError: If no path exists between *entry* and *exit_*.
+    """
     if entry == exit_:
         return []
 
@@ -51,7 +64,16 @@ def _reconstruct(
     entry: tuple[int, int],
     exit_: tuple[int, int],
 ) -> list[str]:
+    """Reconstruct the path from parent map.
 
+    Args:
+        parent: Mapping of each cell to its predecessor and direction.
+        entry: Start coordinates.
+        exit_: Goal coordinates.
+
+    Returns:
+        List of direction letters from *entry* to *exit_*.
+    """
     path: list[str] = []
     current: tuple[int, int] = exit_
 
