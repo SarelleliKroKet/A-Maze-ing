@@ -214,3 +214,107 @@ class Cell:
             return self._walls == other._walls
         return NotImplemented
 
+
+class MazeGrid:
+    """2-D rectangular grid of :class:`Cell` objects.
+
+    All cells start fully walled (``0xF``).  Boundary walls (outer
+    edges of the grid) are enforced automatically.
+
+    Coordinate system:
+        - ``x`` = column index, ``0`` is leftmost.
+        - ``y`` = row index, ``0`` is topmost.
+
+    Args:
+        width: Number of columns (≥ 2).
+        height: Number of rows (≥ 2).
+
+    Raises:
+        ValueError: If *width* or *height* is less than 2.
+    """
+
+    __slots__ = ("_width", "_height", "_cells")
+
+    def __init__(self, width: int, height: int) -> None:
+        """Create a *width* × *height* grid of fully-walled cells."""
+        if width < 2:
+            raise ValueError(f"width must be ≥ 2, got {width}")
+        if height < 2:
+            raise ValueError(f"height must be ≥ 2, got {height}")
+
+        self._width: int = width
+        self._height: int = height
+        self._cells: list[list[Cell]] = [
+            [Cell(0xF) for _ in range(width)]
+            for _ in range(height)
+        ]
+
+    @property
+    def width(self) -> int:
+        """Column count."""
+        return self._width
+
+    @property
+    def height(self) -> int:
+        """Row count."""
+        return self._height
+
+    def in_bounds(self, x: int, y: int) -> bool:
+        """Check whether ``(x, y)`` is inside the grid.
+
+        Args:
+            x: Column index.
+            y: Row index.
+
+        Returns:
+            ``True`` if the coordinates are valid.
+        """
+        return 0 <= x < self._width and 0 <= y < self._height
+
+    def cell(self, x: int, y: int) -> Cell:
+        """Return the :class:`Cell` at ``(x, y)``.
+
+        Args:
+            x: Column index.
+            y: Row index.
+
+        Returns:
+            The :class:`Cell` instance at the given position.
+
+        Raises:
+            IndexError: If ``(x, y)`` is out of bounds.
+        """
+        if not self.in_bounds(x, y):
+            raise IndexError(
+                f"({x}, {y}) is out of bounds for "
+                f"{self._width}×{self._height} grid"
+            )
+        return self._cells[y][x]
+
+    def remove_wall_between(self, x: int, y: int, direction: Wall) -> None:
+        """Open the wall between ``(x, y)`` and its neighbour.
+
+        This method removes the wall from *both* cells to maintain
+        data coherence as required by the subject specification.
+
+        Args:
+            x: Column of the source cell.
+            y: Row of the source cell.
+            direction: Which wall to open.
+
+        Raises:
+            IndexError: If the source or neighbour is out of bounds.
+        """
+        if not self.in_bounds(x, y):
+            raise IndexError(
+                f"Source ({x}, {y}) is out of bounds"
+            )
+        dx, dy = direction.delta
+        nx, ny = x + dx, y + dy
+        if not self.in_bounds(nx, ny):
+            raise IndexError(
+                f"Neighbour ({nx}, {ny}) is out of bounds "
+                f"when going {direction.name} from ({x}, {y})"
+            )
+        self._cells[y][x].remove_wall(direction)
+        self._cells[ny][nx].remove_wall(direction.opposite)
