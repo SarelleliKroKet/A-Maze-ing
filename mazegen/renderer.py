@@ -1,9 +1,29 @@
 """Terminal UI and rendering logic."""
 
+
 from typing import Callable, Any
 from mazegen.config import MazeConfig
 from typing import TextIO
 from mazegen.grid import MazeGrid
+
+_COLOR_SCHEMES: list[dict[str, str]] = [
+    {"wall": "\033[37m", "path": "\033[32m",
+     "entry": "\033[33m", "exit": "\033[31m",
+     "pat42": "\033[35m", "reset": "\033[0m",
+     "name": "default"},
+    {"wall": "\033[36m", "path": "\033[33m",
+     "entry": "\033[32m", "exit": "\033[31m",
+     "pat42": "\033[34m", "reset": "\033[0m",
+     "name": "ocean"},
+    {"wall": "\033[31m", "path": "\033[37m",
+     "entry": "\033[33m", "exit": "\033[36m",
+     "pat42": "\033[35m", "reset": "\033[0m",
+     "name": "lava"},
+    {"wall": "\033[32m", "path": "\033[36m",
+     "entry": "\033[33m", "exit": "\033[31m",
+     "pat42": "\033[35m", "reset": "\033[0m",
+     "name": "forest"},
+]
 
 
 def render_maze(
