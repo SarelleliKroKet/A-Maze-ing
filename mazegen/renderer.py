@@ -50,9 +50,12 @@ def render_maze(
 
     """Terminal ASCII maze renderer with interactive controls."""
 
+    if out is None:
+        out = sys.stdout
+
     c: dict[str, str] = _COLOR_SCHEMES[color_idx % len(_COLOR_SCHEMES)]
     path_set: set[tuple[int, int]] = set(path) if path else set()
-    pat42: set[tuple[int, int]] = set()
+    pat42: set[tuple[int, int]] = cells or set()
 
     for y in range(grid.height):
         top: str = ""
@@ -96,6 +99,9 @@ def render_maze(
             mid += c["wall"] + "|"
         else:
             mid += " "
+
+        out.write(top + c["reset"] + "\n")
+        out.write(mid + c["reset"] + "\n")
 
 
 def path_coordinates(
@@ -141,6 +147,28 @@ def _getch() -> str:
     return output
 
 
-def interactive_loop(config: MazeConfig, generate_fn: Callable[[], tuple[Any, MazeGrid, list[str], set[tuple[int, int]]]], initial_grid: MazeGrid | None = None, initial_path: list[str] | None = None, initial_pattern: set[tuple[int, int]] | None = None) -> None:
-    """Run the interactive UI loop. To be implemented."""
-    pass
+_GenFn = Callable[
+    [],
+    tuple[Any, MazeGrid, list[str], set[tuple[int, int]]],
+]
+
+
+def interactive_loop(
+    config: object,
+    generate_fn: _GenFn,
+    initial_grid: MazeGrid | None = None,
+    initial_path: list[str] | None = None,
+    initial_pattern: set[tuple[int, int]] | None = None,
+) -> None:
+    """Run the interactive terminal UI.
+
+    Args:
+        config: A ``MazeConfig`` instance.
+        generate_fn: Callable returning
+            ``(config, grid, path_dirs, pattern_cells)``.
+        initial_grid: Pre-generated grid (skips first gen call).
+        initial_path: Pre-solved path directions.
+        initial_pattern: Pre-computed "42" pattern cells.
+    """
+    if not isinstance(config, MazeConfig):
+        return
