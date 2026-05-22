@@ -1,9 +1,10 @@
 """Terminal UI and rendering logic."""
 
-
-from typing import Callable, Any
+import sys
+import termios
+import tty
+from typing import Callable, Any, TextIO
 from mazegen.config import MazeConfig
-from typing import TextIO
 from mazegen.grid import MazeGrid, Wall
 
 _COLOR_SCHEMES: list[dict[str, str]] = [
@@ -122,6 +123,22 @@ def path_coordinates(
         y += ddy
         coords.append((x, y))
     return coords
+
+
+def _getch() -> str:
+    """Read a single character from stdin without echo.
+
+    Returns:
+        The character read.
+    """
+    fd: int = sys.stdin.fileno()
+    ex_termial: list[Any] = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        output: str = sys.stdin.read(1)
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, ex_termial)
+    return output
 
 
 def interactive_loop(config: MazeConfig, generate_fn: Callable[[], tuple[Any, MazeGrid, list[str], set[tuple[int, int]]]], initial_grid: MazeGrid | None = None, initial_path: list[str] | None = None, initial_pattern: set[tuple[int, int]] | None = None) -> None:
