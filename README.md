@@ -8,3 +8,5 @@
 - [Maze Generation Algorithms on Wikipedia](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
 - [Python tutorial on W3 schools](https://www.w3schools.com/python)
 - [Python `termios` and `tty` documentation for non-blocking raw terminal input](https://docs.python.org/3/library/termios.html)
+- [For the coloring in the terminal] (https://ahakan.com/docs/linux/terminal/ansi-renk-kodlari/)
+- [We assume the top left corner is (0, 0)] (https://gamedev.stackexchange.com/questions/83570/why-is-the-origin-in-computer-graphics-coordinates-at-the-top-left)

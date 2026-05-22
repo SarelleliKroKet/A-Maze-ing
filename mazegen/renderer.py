@@ -97,6 +97,33 @@ def render_maze(
             mid += " "
 
 
+def path_coordinates(
+    entry: tuple[int, int],
+    directions: list[str],
+) -> list[tuple[int, int]]:
+    """Convert direction letters to a list of ``(x, y)`` coordinates.
+
+    Args:
+        entry: Starting ``(x, y)`` position.
+        directions: List of ``'N'``, ``'E'``, ``'S'``, ``'W'``.
+
+    Returns:
+        All cells visited along the path, including *entry*.
+    """
+    direction_map: dict[str, tuple[int, int]] = {
+        "N": (0, -1), "E": (1, 0),
+        "S": (0, 1), "W": (-1, 0),
+    }
+    coords: list[tuple[int, int]] = [entry]
+    x, y = entry
+    for d in directions:
+        ddx, ddy = direction_map[d]
+        x += ddx
+        y += ddy
+        coords.append((x, y))
+    return coords
+
+
 def interactive_loop(config: MazeConfig, generate_fn: Callable[[], tuple[Any, MazeGrid, list[str], set[tuple[int, int]]]], initial_grid: MazeGrid | None = None, initial_path: list[str] | None = None, initial_pattern: set[tuple[int, int]] | None = None) -> None:
     """Run the interactive UI loop. To be implemented."""
     pass
