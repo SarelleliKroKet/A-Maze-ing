@@ -12,5 +12,6 @@
 - [We assume the top left corner is (0, 0)] (https://gamedev.stackexchange.com/questions/83570/why-is-the-origin-in-computer-graphics-coordinates-at-the-top-left)
 - [Python os documentation for fileno] (https://docs.python.org/3/library/os.html?utm_source=chatgpt.com)
 - [Callable allows us to create a new maze whenever we want.](https://typing.python.org/en/latest/spec/callables.html?utm_source=chatgpt.com)
+- [dataclass, frozen and slots for immutable maze](https://docs.python.org/3.11/library/dataclasses.html?utm_source=chatgpt.com)
 
 la şu yazıları nasıl mavi yaptın benimkilere de bi el at yapılıyorsa
