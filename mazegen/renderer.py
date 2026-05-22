@@ -4,7 +4,7 @@
 from typing import Callable, Any
 from mazegen.config import MazeConfig
 from typing import TextIO
-from mazegen.grid import MazeGrid
+from mazegen.grid import MazeGrid, Wall
 
 _COLOR_SCHEMES: list[dict[str, str]] = [
     {"wall": "\033[37m", "path": "\033[32m",
@@ -46,6 +46,55 @@ def render_maze(
         cells: "42" pattern cell coordinates.
         out: Output stream (defaults to ``sys.stdout``).
     """
+
+    """Terminal ASCII maze renderer with interactive controls."""
+
+    c: dict[str, str] = _COLOR_SCHEMES[color_idx % len(_COLOR_SCHEMES)]
+    path_set: set[tuple[int, int]] = set(path) if path else set()
+    pat42: set[tuple[int, int]] = set()
+
+    for y in range(grid.height):
+        top: str = ""
+        mid: str = ""
+
+        for x in range(grid.width):
+            cell = grid.cell(x, y)
+
+            top += c["wall"] + "+"
+
+            if cell.has_wall(Wall.NORTH):
+                if (x, y) in pat42:
+                    top += c["pat42"] + "---"
+                else:
+                    top += c["wall"] + "---"
+            else:
+                top += "   "
+
+            if cell.has_wall(Wall.WEST):
+                if (x, y) in pat42:
+                    mid += c["pat42"] + "|"
+                else:
+                    mid += c["wall"] + "|"
+            else:
+                mid += " "
+
+            if (x, y) == entry:
+                mid += c["entry"] + " E "
+            elif (x, y) == exit_:
+                mid += c["exit"] + " X "
+            elif (x, y) in pat42:
+                mid += c["pat42"] + "███"
+            elif (x, y) in path_set:
+                mid += c["path"] + " · "
+            else:
+                mid += "   "
+
+        top += c["wall"] + "+"
+        last_cell = grid.cell(grid.width - 1, y)
+        if last_cell.has_wall(Wall.EAST):
+            mid += c["wall"] + "|"
+        else:
+            mid += " "
 
 
 def interactive_loop(config: MazeConfig, generate_fn: Callable[[], tuple[Any, MazeGrid, list[str], set[tuple[int, int]]]], initial_grid: MazeGrid | None = None, initial_path: list[str] | None = None, initial_pattern: set[tuple[int, int]] | None = None) -> None:
