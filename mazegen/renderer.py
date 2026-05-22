@@ -1,5 +1,6 @@
 """Terminal UI and rendering logic."""
 
+import os
 import sys
 import termios
 import tty
@@ -103,6 +104,20 @@ def render_maze(
         out.write(top + c["reset"] + "\n")
         out.write(mid + c["reset"] + "\n")
 
+    bottom: str = ""
+    for x in range(grid.width):
+        cell = grid.cell(x, grid.height - 1)
+        bottom += c["wall"] + "+"
+        if cell.has_wall(Wall.SOUTH):
+            if (x, grid.height - 1) in pat42:
+                bottom += c["pat42"] + "---"
+            else:
+                bottom += c["wall"] + "---"
+        else:
+            bottom += "   "
+    bottom += c["wall"] + "+"
+    out.write(bottom + c["reset"] + "\n")
+
 
 def path_coordinates(
     entry: tuple[int, int],
@@ -172,3 +187,48 @@ def interactive_loop(
     """
     if not isinstance(config, MazeConfig):
         return
+
+    cfg: MazeConfig = config
+    color_idx: int = 0
+    show_path: bool = False
+
+    grid: MazeGrid
+    path_dirs: list[str]
+    pattern_cells: set[tuple[int, int]]
+
+    if initial_grid is not None and initial_path is not None:
+        grid = initial_grid
+        path_dirs = initial_path
+        pattern_cells = initial_pattern or set()
+    else:
+        cfg, grid, path_dirs, pattern_cells = generate_fn()
+
+    while True:
+        os.system("clear")
+        p: list[tuple[int, int]] | None = None
+        if show_path:
+            p = path_coordinates(cfg.entry, path_dirs)
+
+        render_maze(
+            grid, cfg.entry, cfg.exit, p,
+            color_idx, pattern_cells,
+        )
+
+        scheme: str = _COLOR_SCHEMES[color_idx % len(_COLOR_SCHEMES)]["name"]
+        ptxt: str = "hide" if show_path else "show"
+        print(
+            f"\n  [r] regenerate  [p] path {ptxt}"
+            f"  [c] color ({scheme})  [q] quit"
+        )
+
+        key: str = _getch()
+
+        if key == "q":
+            break
+        elif key == "r":
+            cfg, grid, path_dirs, pattern_cells = generate_fn()
+            show_path = False
+        elif key == "p":
+            show_path = not show_path
+        elif key == "c":
+            color_idx = (color_idx + 1) % len(_COLOR_SCHEMES)
