@@ -1,8 +1,9 @@
 WIDTH=15
-HEIGHT=10
+HEIGHT=15
 ENTRY=random
 EXIT=random
 OUTPUT_FILE=maze.txt
 PERFECT=True
-SEED=42
+seed=3
 ALGORITHM=recursive_backtracker
+ANIMATE=True	

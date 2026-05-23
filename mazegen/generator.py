@@ -75,11 +75,12 @@ class MazeGenerator:
         config: The configuration used for generation.
     """
 
-    __slots__ = ("config",)
+    __slots__ = ("config", "on_step")
 
     def __init__(self, config: MazeConfig) -> None:
         """Initialise the generator with *config*."""
         self.config: MazeConfig = config
+        self.on_step = None
 
     def generate(self) -> MazeGrid:
         """Generate a maze and return the resulting grid.
@@ -130,6 +131,8 @@ class MazeGenerator:
             self._carve_recursive_backtracker(
                 grid, pattern_cells
             )
+        elif cfg.algorithm == "prim":
+            self._carve_prim(grid, pattern_cells)
         else:
             raise GeneratorError(
                 f"Unknown algorithm: '{cfg.algorithm}'"
@@ -218,8 +221,67 @@ class MazeGenerator:
                 grid.remove_wall_between(x, y, direction)
                 visited.add((nx, ny))
                 stack.append((nx, ny))
+                if cfg.animate and self.on_step:
+                    self.on_step(grid, (nx, ny))
             else:
                 stack.pop()
+
+        if excluded:
+            self._connect_isolated(grid, visited, excluded)
+
+    def _carve_prim(
+        self,
+        grid: MazeGrid,
+        excluded: set[tuple[int, int]],
+    ) -> None:
+        """Carve a perfect maze using Randomized Prim's algorithm.
+
+        Produces mazes with more short dead ends and a more organic,
+        radial appearance compared to Recursive Backtracker.
+
+        Args:
+            grid: The grid to carve.
+            excluded: Cells to skip (e.g. "42" pattern cells).
+        """
+        cfg: MazeConfig = self.config
+
+        start: tuple[int, int] = cfg.entry
+        if start in excluded:
+            start = self._find_free_start(grid, excluded)
+
+        visited: set[tuple[int, int]] = set(excluded)
+        visited.add(start)
+
+        frontier: list[tuple[int, int]] = []
+        frontier_set: set[tuple[int, int]] = set()
+
+        for nx, ny, _ in grid.neighbours(*start):
+            if (nx, ny) not in visited:
+                frontier.append((nx, ny))
+                frontier_set.add((nx, ny))
+
+        while frontier:
+            idx = random.randrange(len(frontier))
+            fx, fy = frontier.pop(idx)
+            frontier_set.remove((fx, fy))
+            visited_neighbours = [
+                (nx, ny, d)
+                for nx, ny, d in grid.neighbours(fx, fy)
+                if (nx, ny) in visited and (nx, ny) not in excluded
+            ]
+
+            if visited_neighbours:
+                nx, ny, direction = random.choice(visited_neighbours)
+                grid.remove_wall_between(fx, fy, direction)
+
+            visited.add((fx, fy))
+            if cfg.animate and self.on_step:
+                self.on_step(grid, (fx, fy))
+
+            for nx, ny, _ in grid.neighbours(fx, fy):
+                if (nx, ny) not in visited and (nx, ny) not in frontier_set:
+                    frontier.append((nx, ny))
+                    frontier_set.add((nx, ny))
 
         if excluded:
             self._connect_isolated(grid, visited, excluded)

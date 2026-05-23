@@ -58,7 +58,7 @@ _MANDATORY_KEYS: frozenset[str] = frozenset(
 )
 
 _OPTIONAL_KEYS: frozenset[str] = frozenset(
-    {"SEED", "ALGORITHM"}
+    {"SEED", "ALGORITHM", "ANIMATE"}
 )
 
 _VALID_ALGORITHMS: frozenset[str] = frozenset(
@@ -89,6 +89,7 @@ class MazeConfig:
     perfect: bool
     seed: Optional[int] = None
     algorithm: str = field(default="recursive_backtracker")
+    animate: bool = field(default=False)
 
 
 def _parse_inputline(line: str, line_no: int) -> tuple[str, str] | None:
@@ -310,6 +311,10 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
                 f"{sorted(_VALID_ALGORITHMS)}, got '{algorithm}'"
             )
 
+    animate: bool = False
+    if "ANIMATE" in values:
+        animate = _parse_bool(values["ANIMATE"], "ANIMATE")
+
     return MazeConfig(
         width=width,
         height=height,
@@ -319,6 +324,7 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
         perfect=perfect,
         seed=seed,
         algorithm=algorithm,
+        animate=animate,
     )
 
 

@@ -34,6 +34,18 @@ def _build_maze(
         ``(grid, path_directions, pattern_cells)`` tuple.
     """
     gen: MazeGenerator = MazeGenerator(config)
+
+    if config.animate:
+        import time
+        from mazegen.renderer import render_maze
+
+        def step_callback(g: MazeGrid, cell: tuple[int, int]) -> None:
+            sys.stdout.write("\033[2J\033[H")
+            render_maze(g, config.entry, config.exit, None, 0, set())
+            sys.stdout.flush()
+            time.sleep(0.01)
+        gen.on_step = step_callback
+
     grid: MazeGrid
     pattern: set[tuple[int, int]]
     grid, pattern = gen.generate_with_metadata()
