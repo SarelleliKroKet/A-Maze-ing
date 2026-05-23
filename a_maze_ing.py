@@ -119,6 +119,15 @@ def main(argv: list[str] | None = None) -> int:
         g: MazeGrid
         p: set[tuple[int, int]]
         gen2: MazeGenerator = MazeGenerator(new_cfg)
+        if new_cfg.animate:
+            import time
+            from mazegen.renderer import render_maze
+            def step_callback(g: MazeGrid, cell: tuple[int, int]) -> None:
+                sys.stdout.write("\033[2J\033[H")
+                render_maze(g, new_cfg.entry, new_cfg.exit, None, 0, set())
+                sys.stdout.flush()
+                time.sleep(0.01)
+            gen2.on_step = step_callback
         g, p = gen2.generate_with_metadata()
         dirs: list[str] = solve_bfs(
             g, new_cfg.entry, new_cfg.exit
