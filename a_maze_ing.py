@@ -56,8 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         argv = sys.argv
 
     if len(argv) != 2:
+        prog_name = argv[0] if argv else "a_maze_ing.py"
         print(
-            f"Usage: python3 {argv[0]} <config_file>",
+            f"Usage: python3 {prog_name} <config_file>",
             file=sys.stderr,
         )
         return 1
