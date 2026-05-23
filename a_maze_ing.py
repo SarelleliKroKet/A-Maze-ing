@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             fresh_cfg = parse_config(config_path)
         except ConfigError:
-            fresh_cfg = config  # fallback if file is temporarily broken
+            fresh_cfg = config
 
         new_seed: int = random.randint(0, 2**31)
         new_cfg: MazeConfig = replace(fresh_cfg, seed=new_seed)

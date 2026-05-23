@@ -124,8 +124,6 @@ class Cell:
             )
         self._walls: int = walls
 
-    # --- read access ---
-
     @property
     def walls(self) -> int:
         """Return the raw 4-bit wall integer.
@@ -201,8 +199,6 @@ class Cell:
             Population count of the wall nibble.
         """
         return bin(self._walls).count("1")
-
-    # --- dunder ---
 
     def __repr__(self) -> str:
         """Return a debug-friendly representation."""
