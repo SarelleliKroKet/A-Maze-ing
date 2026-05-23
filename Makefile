@@ -33,8 +33,5 @@ lint-strict:
 	$(PYTHON) -m flake8 mazegen/ a_maze_ing.py
 	$(PYTHON) -m mypy mazegen/ a_maze_ing.py --strict
 
-test:
-	$(PYTHON) -m pytest tests/ -v
-
 build:
 	$(PYTHON) -m build
