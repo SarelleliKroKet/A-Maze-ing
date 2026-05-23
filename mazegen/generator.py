@@ -30,7 +30,6 @@ from mazegen.config import MazeConfig
 from mazegen.grid import Cell, MazeGrid, Wall
 
 
-
 _DIGIT_4: list[list[int]] = [
     [1, 0, 1],
     [1, 0, 1],
@@ -55,11 +54,8 @@ _MIN_PATTERN_WIDTH: int = _PATTERN_WIDTH + 2
 _MIN_PATTERN_HEIGHT: int = _PATTERN_HEIGHT + 2
 
 
-
-
 class GeneratorError(Exception):
     """Raised when maze generation encounters an unrecoverable error."""
-
 
 
 class MazeGenerator:
@@ -84,7 +80,6 @@ class MazeGenerator:
     def __init__(self, config: MazeConfig) -> None:
         """Initialise the generator with *config*."""
         self.config: MazeConfig = config
-
 
     def generate(self) -> MazeGrid:
         """Generate a maze and return the resulting grid.
@@ -125,7 +120,7 @@ class MazeGenerator:
             pattern_cells.discard(cfg.exit)
         else:
             print(
-                "Warning: Maze too small for '42' pattern "
+                "Error: Maze too small for '42' pattern "
                 f"(need ≥ {_MIN_PATTERN_WIDTH}×{_MIN_PATTERN_HEIGHT},"
                 f" got {cfg.width}×{cfg.height})",
                 file=sys.stderr,
@@ -144,7 +139,6 @@ class MazeGenerator:
             self._make_imperfect(grid, pattern_cells)
 
         return grid, pattern_cells
-
 
     def _place_42_pattern(
         self, grid: MazeGrid
@@ -181,7 +175,6 @@ class MazeGenerator:
             grid.cell(px, py).walls = 0xF
 
         return pattern_cells
-
 
     def _carve_recursive_backtracker(
         self,
@@ -290,7 +283,6 @@ class MazeGenerator:
         if len(visited) - len(excluded) >= total_free:
             return
 
-
         for x, y, _ in grid.iter_cells():
             if (x, y) in visited or (x, y) in excluded:
                 continue
@@ -348,7 +340,6 @@ class MazeGenerator:
             else:
                 stack.pop()
 
-
     def _make_imperfect(
         self,
         grid: MazeGrid,
@@ -404,7 +395,6 @@ class MazeGenerator:
 
             removed += 1
 
-
     @staticmethod
     def _has_3x3_open_area(
         grid: MazeGrid, cx: int, cy: int
@@ -434,7 +424,6 @@ class MazeGenerator:
                     return True
 
         return False
-
 
 
 def _is_block_open(

@@ -205,6 +205,12 @@ def interactive_loop(
 
     while True:
         os.system("clear")
+        if cfg.width < 9 or cfg.height < 7:
+            print(
+                "Error: Maze too small for '42' pattern "
+                f"(need ≥ 9×7, got {cfg.width}×{cfg.height})",
+                file=sys.stderr,
+            )
         p: list[tuple[int, int]] | None = None
         if show_path:
             p = path_coordinates(cfg.entry, path_dirs)

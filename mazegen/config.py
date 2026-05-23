@@ -245,6 +245,11 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
     output_file: str = values["OUTPUT_FILE"]
     perfect: bool = _parse_bool(values["PERFECT"], "PERFECT")
 
+    seed: Optional[int] = None
+    if "SEED" in values:
+        seed = _parse_int(values["SEED"], "SEED")
+        random.seed(seed)
+
     if width < 2 or width > 1000:
         raise ConfigValueError(
             f"WIDTH must be between 2 and 1000, got {width}"
@@ -296,11 +301,6 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
         raise ConfigValueError(
             "OUTPUT_FILE cannot be empty"
         )
-
-    seed: Optional[int] = None
-    if "SEED" in values:
-        seed = _parse_int(values["SEED"], "SEED")
-
     algorithm: str = "recursive_backtracker"
     if "ALGORITHM" in values:
         algorithm = values["ALGORITHM"].strip().lower()

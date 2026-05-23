@@ -23,7 +23,6 @@ from enum import IntEnum
 from typing import Iterator
 
 
-
 class Wall(IntEnum):
     """Cardinal direction with its bit position in the wall nibble.
 
@@ -98,7 +97,6 @@ _DELTAS: dict[Wall, tuple[int, int]] = {
     Wall.SOUTH: (0, 1),
     Wall.WEST: (-1, 0),
 }
-
 
 
 class Cell:
@@ -431,4 +429,3 @@ class MazeGrid:
     def __repr__(self) -> str:
         """Return a debug-friendly representation."""
         return f"MazeGrid({self._width}×{self._height})"
-
