@@ -27,6 +27,7 @@ Example ``config.txt``:
 """
 
 from __future__ import annotations
+import os
 import random
 from dataclasses import dataclass, field
 from typing import Optional
@@ -319,3 +320,51 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
         seed=seed,
         algorithm=algorithm,
     )
+
+
+def parse_config(filepath: str) -> MazeConfig:
+    """Parse and validate a maze configuration file.
+
+    This is the main entry-point for reading configuration. It opens the
+    file, parses every ``KEY=VALUE`` line, validates all values, and
+    returns an immutable ``MazeConfig``.
+
+    Args:
+        filepath: Path to the plain-text configuration file.
+
+    Returns:
+        A validated ``MazeConfig`` dataclass instance.
+
+    Raises:
+        ConfigFileNotFoundError: If *filepath* does not exist.
+        ConfigSyntaxError: If any non-comment line is malformed.
+        ConfigValueError: If a parsed value is out of range or invalid.
+        ConfigMissingKeyError: If a mandatory key is absent.
+    """
+    if not os.path.isfile(filepath):
+        raise ConfigFileNotFoundError(
+            f"Configuration file not found: '{filepath}'"
+        )
+
+    values: dict[str, str] = {}
+
+    try:
+        with open(filepath, "r", encoding="utf-8") as fh:
+            for line_no, line in enumerate(fh, start=1):
+                result: tuple[str, str] | None = _parse_inputline(
+                    line, line_no
+                )
+                if result is None:
+                    continue
+                key, value = result
+                if key in values:
+                    raise ConfigSyntaxError(
+                        f"Line {line_no}: duplicate key '{key}'"
+                    )
+                values[key] = value
+    except OSError as exc:
+        raise ConfigError(
+            f"Cannot read configuration file '{filepath}': {exc}"
+        ) from exc
+
+    return _validate_config(values)
