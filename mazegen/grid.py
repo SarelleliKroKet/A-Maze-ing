@@ -318,3 +318,121 @@ class MazeGrid:
             )
         self._cells[y][x].remove_wall(direction)
         self._cells[ny][nx].remove_wall(direction.opposite)
+
+    def add_wall_between(self, x: int, y: int, direction: Wall) -> None:
+        """Close the wall between ``(x, y)`` and its neighbour.
+
+        Symmetric counterpart of :meth:`remove_wall_between`.
+
+        Args:
+            x: Column of the source cell.
+            y: Row of the source cell.
+            direction: Which wall to close.
+
+        Raises:
+            IndexError: If the source or neighbour is out of bounds.
+        """
+        if not self.in_bounds(x, y):
+            raise IndexError(
+                f"Source ({x}, {y}) is out of bounds"
+            )
+        dx, dy = direction.delta
+        nx, ny = x + dx, y + dy
+        if not self.in_bounds(nx, ny):
+            raise IndexError(
+                f"Neighbour ({nx}, {ny}) is out of bounds "
+                f"when going {direction.name} from ({x}, {y})"
+            )
+        self._cells[y][x].add_wall(direction)
+        self._cells[ny][nx].add_wall(direction.opposite)
+
+    def has_wall_between(
+        self, x: int, y: int, direction: Wall
+    ) -> bool:
+        """Check if the wall between ``(x, y)`` and its neighbour is closed.
+
+        Args:
+            x: Column of the source cell.
+            y: Row of the source cell.
+            direction: Which wall to check.
+
+        Returns:
+            ``True`` if the wall exists (closed) on the source side.
+
+        Raises:
+            IndexError: If ``(x, y)`` is out of bounds.
+        """
+        return self.cell(x, y).has_wall(direction)
+
+    def neighbours(
+        self, x: int, y: int
+    ) -> list[tuple[int, int, Wall]]:
+        """Return all valid in-bounds neighbours of ``(x, y)``.
+
+        Args:
+            x: Column index.
+            y: Row index.
+
+        Returns:
+            A list of ``(nx, ny, direction)`` tuples for each
+            neighbour that exists within the grid.
+        """
+        result: list[tuple[int, int, Wall]] = []
+        for direction in Wall:
+            dx, dy = direction.delta
+            nx, ny = x + dx, y + dy
+            if self.in_bounds(nx, ny):
+                result.append((nx, ny, direction))
+        return result
+
+    def accessible_neighbours(
+        self, x: int, y: int
+    ) -> list[tuple[int, int, Wall]]:
+        """Return neighbours reachable from ``(x, y)`` (no wall).
+
+        Args:
+            x: Column index.
+            y: Row index.
+
+        Returns:
+            A list of ``(nx, ny, direction)`` tuples where the wall
+            between ``(x, y)`` and ``(nx, ny)`` is open.
+        """
+        result: list[tuple[int, int, Wall]] = []
+        for nx, ny, direction in self.neighbours(x, y):
+            if not self.cell(x, y).has_wall(direction):
+                result.append((nx, ny, direction))
+        return result
+
+    def iter_cells(self) -> Iterator[tuple[int, int, Cell]]:
+        """Iterate over all cells, yielding ``(x, y, cell)``.
+
+        Yields:
+            ``(x, y, cell)`` tuples in row-major order.
+        """
+        for y in range(self._height):
+            for x in range(self._width):
+                yield x, y, self._cells[y][x]
+
+    def to_hex_rows(self) -> list[str]:
+        """Convert the grid to a list of hex-encoded row strings.
+
+        Each row becomes one string where every character is a single
+        hex digit representing the cell's 4-bit wall value.
+
+        Returns:
+            A list of strings, one per row.
+        """
+        rows: list[str] = []
+        for y in range(self._height):
+            row: str = "".join(
+                self._cells[y][x].to_hex()
+                for x in range(self._width)
+            )
+            rows.append(row)
+        return rows
+
+    def __repr__(self) -> str:
+        """Return a debug-friendly representation."""
+        return f"MazeGrid({self._width}×{self._height})"
+
