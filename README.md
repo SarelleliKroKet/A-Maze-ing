@@ -69,7 +69,8 @@ The maze generation is governed by a simple text-based configuration file (`conf
 
 **Optional Keys:**
 - `SEED`: Integer seed for the random number generator to produce reproducible mazes.
-- `ALGORITHM`: Which generation algorithm to use (currently supports `recursive_backtracker`).
+- `ALGORITHM`: Which generation algorithm to use (supports `recursive_backtracker` and `prim`).
+- `ANIMATE`: Boolean flag (`True` or `False`) to enable live generation animation in the terminal.
 
 ## Code Reusability
 
@@ -111,8 +112,8 @@ print(hex_rows[0]) # e.g. "D539553955553D517913"
 ## Team and Project Management
 
 - **Roles**: kapaydin and usolak worked closely. kapaydin focused heavily on the grid architecture, algorithm implementation, and bitwise encoding logic. usolak managed the configuration parsing, pathfinding solver, terminal renderer UI, and the final pip package build process. Both collaborated on code reviews and testing.
-- **Planning & Evolution**: Initially, we planned to use standard recursion for the generator, but early testing revealed Python's strict recursion limits caused crashes on large mazes. We quickly pivoted to an iterative stack-based DFS.
-- **Successes & Improvements**: The separation of concerns (Parser -> Grid -> Generator -> Solver -> Renderer) proved highly successful, making debugging and packaging seamless. One area for improvement would be adding more generation algorithms like Prim's or Kruskal's for varied maze textures.
+- **Planning & Evolution**: Initially, we planned to use standard recursion for the generator, but early testing revealed Python's strict recursion limits caused crashes on large mazes. We quickly pivoted to an iterative stack-based DFS. Later on, we also implemented Prim's Algorithm to provide diverse maze textures.
+- **What worked well and what could be improved**: The separation of concerns (Parser -> Grid -> Generator -> Solver -> Renderer) proved highly successful, making debugging and packaging seamless. As an improvement, we added a live terminal animation system to visualize the maze construction process.
 - **Tools Used**: `flake8` and `mypy` for strict linting/typing. `build` and `setuptools` for Python packaging.
 
 ## Resources
