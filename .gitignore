@@ -17,3 +17,4 @@ build/
 maze.txt
 output_validator.py
 mlx_CLXV-2.2.tgz
+.pytest_cache/
