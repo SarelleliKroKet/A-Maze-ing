@@ -245,13 +245,13 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
     output_file: str = values["OUTPUT_FILE"]
     perfect: bool = _parse_bool(values["PERFECT"], "PERFECT")
 
-    if width < 2:
+    if width < 2 or width > 1000:
         raise ConfigValueError(
-            f"WIDTH must be ≥ 2, got {width}"
+            f"WIDTH must be between 2 and 1000, got {width}"
         )
-    if height < 2:
+    if height < 2 or height > 1000:
         raise ConfigValueError(
-            f"HEIGHT must be ≥ 2, got {height}"
+            f"HEIGHT must be between 2 and 1000, got {height}"
         )
 
     def _get_random_border() -> tuple[int, int]:
