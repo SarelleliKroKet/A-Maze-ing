@@ -1,5 +1,9 @@
 """Configuration parser for the A-Maze-ing maze generator.
 
+This module provides the ``MazeConfig`` dataclass and ``parse_config``
+function to read, validate, and return a strongly-typed configuration
+object from a plain-text ``KEY=VALUE`` file.
+
 Supported keys
 --------------
 WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE, PERFECT, SEED, ALGORITHM
@@ -42,6 +46,10 @@ class ConfigValueError(ConfigError):
 
 class ConfigMissingKeyError(ConfigError):
     """Raised when a mandatory configuration key is missing."""
+
+
+class ConfigFileNotFoundError(ConfigError):
+    """Raised when the configuration file does not exist."""
 
 
 _MANDATORY_KEYS: frozenset[str] = frozenset(
@@ -210,6 +218,18 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
     - Integer range constraints (WIDTH ≥ 2, HEIGHT ≥ 2).
     - Coordinate bounds (ENTRY / EXIT inside the grid).
     - ENTRY ≠ EXIT.
+    - Non-empty OUTPUT_FILE.
+    - Valid algorithm name (if provided).
+
+    Args:
+        values: Dictionary mapping upper-case keys to raw string values.
+
+    Returns:
+        A fully validated ``MazeConfig`` instance.
+
+    Raises:
+        ConfigMissingKeyError: If one or more mandatory keys are absent.
+        ConfigValueError: If any value fails validation.
     """
     absent: frozenset[str] = _MANDATORY_KEYS - values.keys()
     if absent:
@@ -221,6 +241,8 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
     height: int = _parse_int(values["HEIGHT"], "HEIGHT")
     entry: tuple[int, int] = _parse_coordinate(values["ENTRY"], "ENTRY")
     exit_coord: tuple[int, int] = _parse_coordinate(values["EXIT"], "EXIT")
+    output_file: str = values["OUTPUT_FILE"]
+    perfect: bool = _parse_bool(values["PERFECT"], "PERFECT")
 
     if width < 2:
         raise ConfigValueError(
@@ -249,4 +271,51 @@ def _validate_config(values: dict[str, str]) -> MazeConfig:
         exit_coord = _get_random_border()
         while exit_coord == entry:
             exit_coord = _get_random_border()
-    return # tüm kod kırmızı yanıyor aw dursun şimdlik
+    ex, ey = entry
+    if ex < 0 or ex >= width or ey < 0 or ey >= height:
+        raise ConfigValueError(
+            f"ENTRY ({ex}, {ey}) is outside the maze "
+            f"bounds (0..{width - 1}, 0..{height - 1})"
+        )
+
+    xx, xy = exit_coord
+    if xx < 0 or xx >= width or xy < 0 or xy >= height:
+        raise ConfigValueError(
+            f"EXIT ({xx}, {xy}) is outside the maze "
+            f"bounds (0..{width - 1}, 0..{height - 1})"
+        )
+
+    if entry == exit_coord:
+        raise ConfigValueError(
+            f"ENTRY and EXIT must be different, "
+            f"both are ({ex}, {ey})"
+        )
+
+    if not output_file:
+        raise ConfigValueError(
+            "OUTPUT_FILE cannot be empty"
+        )
+
+    seed: Optional[int] = None
+    if "SEED" in values:
+        seed = _parse_int(values["SEED"], "SEED")
+
+    algorithm: str = "recursive_backtracker"
+    if "ALGORITHM" in values:
+        algorithm = values["ALGORITHM"].strip().lower()
+        if algorithm not in _VALID_ALGORITHMS:
+            raise ConfigValueError(
+                f"ALGORITHM must be one of "
+                f"{sorted(_VALID_ALGORITHMS)}, got '{algorithm}'"
+            )
+
+    return MazeConfig(
+        width=width,
+        height=height,
+        entry=entry,
+        exit=exit_coord,
+        output_file=output_file,
+        perfect=perfect,
+        seed=seed,
+        algorithm=algorithm,
+    )
