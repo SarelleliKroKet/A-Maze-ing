@@ -79,6 +79,7 @@ class MazeConfig:
         perfect: Whether the maze must be *perfect* (single path).
         seed: Optional random seed for reproducible generation.
         algorithm: Name of the generation algorithm to use.
+        animate: Boolean flag to enable generation animation in the UI.
     """
 
     width: int

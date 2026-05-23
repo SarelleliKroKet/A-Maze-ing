@@ -8,6 +8,7 @@ egg pattern.
 
 Supported algorithms:
     - **Recursive Backtracker** (iterative DFS with explicit stack)
+    - **Randomized Prim** (expanding radial generation)
 
 Example::
 
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import random
 import sys
+from typing import Callable
 
 
 from mazegen.config import MazeConfig
@@ -73,6 +75,9 @@ class MazeGenerator:
 
     Attributes:
         config: The configuration used for generation.
+        on_step: Optional callback function triggered after each cell
+            is carved. It receives the current MazeGrid and the
+            coordinates of the active cell. Useful for animations.
     """
 
     __slots__ = ("config", "on_step")
@@ -80,7 +85,7 @@ class MazeGenerator:
     def __init__(self, config: MazeConfig) -> None:
         """Initialise the generator with *config*."""
         self.config: MazeConfig = config
-        self.on_step = None
+        self.on_step: Callable[[MazeGrid, tuple[int, int]], None] | None = None
 
     def generate(self) -> MazeGrid:
         """Generate a maze and return the resulting grid.

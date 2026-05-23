@@ -43,7 +43,7 @@ def _build_maze(
             sys.stdout.write("\033[2J\033[H")
             render_maze(g, config.entry, config.exit, None, 0, set())
             sys.stdout.flush()
-            time.sleep(0.01)
+            time.sleep(0.03)
         gen.on_step = step_callback
 
     grid: MazeGrid
@@ -122,11 +122,12 @@ def main(argv: list[str] | None = None) -> int:
         if new_cfg.animate:
             import time
             from mazegen.renderer import render_maze
+
             def step_callback(g: MazeGrid, cell: tuple[int, int]) -> None:
                 sys.stdout.write("\033[2J\033[H")
                 render_maze(g, new_cfg.entry, new_cfg.exit, None, 0, set())
                 sys.stdout.flush()
-                time.sleep(0.01)
+                time.sleep(0.03)
             gen2.on_step = step_callback
         g, p = gen2.generate_with_metadata()
         dirs: list[str] = solve_bfs(
