@@ -13,6 +13,6 @@
 - [Python os documentation for fileno](https://docs.python.org/3/library/os.html?utm_source=chatgpt.com)
 - [Callable allows us to create a new maze whenever we want.](https://typing.python.org/en/latest/spec/callables.html?utm_source=chatgpt.com)
 - [dataclass, frozen and slots for immutable maze](https://docs.python.org/3.11/library/dataclasses.html?utm_source=chatgpt.com)
-
+- [Constants for maze mandatory structure](https://realpython.com/python-constants/)
 la şu yazıları nasıl mavi yaptın benimkilere de bi el at yapılıyorsa 
 -Bitişik yaz parantezleri

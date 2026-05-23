@@ -1,5 +1,15 @@
 """Configuration parser for the A-Maze-ing maze generator.
 
+Supported keys
+--------------
+WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE, PERFECT, SEED, ALGORITHM
+
+File format
+-----------
+One ``KEY=VALUE`` pair per line.
+Lines starting with ``#`` are treated as comments and ignored.
+Blank / whitespace-only lines are ignored.
+
 Example ``config.txt``:
 
     # Maze configuration
@@ -13,6 +23,7 @@ Example ``config.txt``:
 """
 
 from __future__ import annotations
+import random
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -27,6 +38,23 @@ class ConfigSyntaxError(ConfigError):
 
 class ConfigValueError(ConfigError):
     """Raised when a configuration value fails validation."""
+
+
+class ConfigMissingKeyError(ConfigError):
+    """Raised when a mandatory configuration key is missing."""
+
+
+_MANDATORY_KEYS: frozenset[str] = frozenset(
+    {"WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"}
+)
+
+_OPTIONAL_KEYS: frozenset[str] = frozenset(
+    {"SEED", "ALGORITHM"}
+)
+
+_VALID_ALGORITHMS: frozenset[str] = frozenset(
+    {"recursive_backtracker", "prim", "kruskal"}
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,3 +199,54 @@ def _parse_bool(raw: str, key: str) -> bool:
     raise ConfigValueError(
         f"'{key}' must be 'True' or 'False', got '{raw}'"
     )
+
+
+def _validate_config(values: dict[str, str]) -> MazeConfig:
+    """Build and validate a ``MazeConfig`` from a raw key→value mapping.
+
+    This function checks for:
+    - Missing mandatory keys.
+    - Unknown / unsupported keys (warning only).
+    - Integer range constraints (WIDTH ≥ 2, HEIGHT ≥ 2).
+    - Coordinate bounds (ENTRY / EXIT inside the grid).
+    - ENTRY ≠ EXIT.
+    """
+    absent: frozenset[str] = _MANDATORY_KEYS - values.keys()
+    if absent:
+        raise ConfigMissingKeyError(
+            f"Missing mandatory config key(s): {', '.join(sorted(absent))}"
+        )
+
+    width: int = _parse_int(values["WIDTH"], "WIDTH")
+    height: int = _parse_int(values["HEIGHT"], "HEIGHT")
+    entry: tuple[int, int] = _parse_coordinate(values["ENTRY"], "ENTRY")
+    exit_coord: tuple[int, int] = _parse_coordinate(values["EXIT"], "EXIT")
+
+    if width < 2:
+        raise ConfigValueError(
+            f"WIDTH must be ≥ 2, got {width}"
+        )
+    if height < 2:
+        raise ConfigValueError(
+            f"HEIGHT must be ≥ 2, got {height}"
+        )
+
+    def _get_random_border() -> tuple[int, int]:
+        if random.choice([True, False]):
+            return (
+                random.randint(0, width - 1),
+                random.choice([0, height - 1])
+            )
+        return (
+            random.choice([0, width - 1]),
+            random.randint(0, height - 1)
+        )
+
+    if entry == (-1, -1):
+        entry = _get_random_border()
+
+    if exit_coord == (-1, -1):
+        exit_coord = _get_random_border()
+        while exit_coord == entry:
+            exit_coord = _get_random_border()
+    return # tüm kod kırmızı yanıyor aw dursun şimdlik
